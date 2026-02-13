@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strategie-Dashboard | Sonderbeschaffer.de | Glow Careers</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      color: #1A1A1A;
+      background: #FFFFFF;
+      line-height: 1.6;
+      font-size: 18px;
+      overflow-x: hidden;
+    }
+
+    /* ===== LAYOUT ===== */
+    .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 80px 0; }
+    section:nth-child(even) { background: #F8F9FA; }
+
+    /* ===== SCROLL ANIMATION ===== */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ===== HEADER ===== */
+    .header {
+      padding: 100px 0 80px;
+      text-align: center;
+      background: linear-gradient(180deg, #FFF9ED 0%, #FFFFFF 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -120px; right: -120px;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245,166,35,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -80px; left: -80px;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245,166,35,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header h1 { font-size: 2.6rem; font-weight: 700; color: #1A1A1A; margin-bottom: 12px; line-height: 1.2; }
+    .header h1 span { color: #F5A623; }
+    .header .subtitle {
+      font-size: 1.1rem; color: #F5A623; font-weight: 600;
+      letter-spacing: 1px; text-transform: uppercase; margin-bottom: 24px;
+    }
+    .header .intro { font-size: 1.1rem; color: #6B7280; max-width: 640px; margin: 0 auto; }
+
+    /* ===== SECTION HEADINGS WITH BADGE ===== */
+    .section-heading { display: flex; align-items: center; gap: 16px; margin-bottom: 40px; }
+    .badge {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: #F5A623; color: #FFFFFF;
+      font-size: 1.3rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 0 rgba(245, 166, 35, 0.4);
+    }
+    .fade-in.visible .badge { animation: badgePulse 2s ease-in-out 0.5s 1; }
+    @keyframes badgePulse {
+      0% { box-shadow: 0 0 0 0 rgba(245, 166, 35, 0.4); }
+      50% { box-shadow: 0 0 0 12px rgba(245, 166, 35, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 166, 35, 0); }
+    }
+    .section-heading h2 { font-size: 1.8rem; font-weight: 700; color: #1A1A1A; }
+
+    /* ===== FUNNEL / TRICHTER ===== */
+    .funnel-section {
+      padding: 80px 0 0;
+      position: relative;
+    }
+
+    .funnel-wrapper {
+      position: relative;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .funnel-shape {
+      position: relative;
+      padding-bottom: 40px;
+    }
+
+    /* Trichter-Outline als SVG Hintergrund */
+    .funnel-outline {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110%;
+      height: calc(100% + 80px);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Ad-Bilder Reihe 1: 3 Bilder (breit) */
+    .funnel-row-1 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      max-width: 780px;
+      margin: 0 auto 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Ad-Bilder Reihe 2: 2 Bilder (schmaler, zentriert) */
+    .funnel-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      max-width: 500px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ad-card {
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      background: #F3F4F6;
+    }
+    .ad-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .ad-card img { width: 100%; height: auto; display: block; }
+
+    .hint-row {
+      display: flex; align-items: center; justify-content: center;
+      gap: 10px; color: #6B7280; font-size: 0.95rem;
+      margin-top: 32px; flex-wrap: wrap; text-align: center;
+      position: relative; z-index: 1;
+    }
+    .hint-row svg { flex-shrink: 0; }
+
+    /* Trichter-Spitze: Linien die nach unten zum Phone führen */
+    .funnel-neck {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 0 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .funnel-lines {
+      width: 200px;
+      height: 80px;
+      position: relative;
+    }
+
+    .funnel-lines::before,
+    .funnel-lines::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 2px;
+      height: 100%;
+      background: linear-gradient(180deg, #F5A623 0%, rgba(245,166,35,0.2) 100%);
+    }
+    .funnel-lines::before { left: 0; transform: rotate(20deg); transform-origin: top center; }
+    .funnel-lines::after { right: 0; transform: rotate(-20deg); transform-origin: top center; }
+
+    /* ===== FLOW TRANSITIONS ===== */
+    .flow-transition {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 30px 0; gap: 16px;
+    }
+    .flow-arrow { animation: arrowBounce 2s ease-in-out infinite; }
+    @keyframes arrowBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(10px); }
+    }
+    .flow-pill {
+      background: #FFF5E0; color: #1A1A1A;
+      padding: 10px 24px; border-radius: 50px;
+      font-size: 0.95rem; font-weight: 500;
+      border: 1px solid rgba(245, 166, 35, 0.2);
+    }
+
+    /* ===== SMARTPHONE MOCKUP ===== */
+    .phone-wrapper { display: flex; justify-content: center; margin-bottom: 32px; }
+    .phone-mockup {
+      width: 320px; height: 660px;
+      border: 8px solid #1A1A1A; border-radius: 40px;
+      background: #1A1A1A; position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.05);
+      overflow: hidden;
+    }
+    .phone-notch {
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+      width: 120px; height: 28px; background: #1A1A1A;
+      border-radius: 0 0 16px 16px; z-index: 10;
+    }
+    .phone-screen {
+      width: 100%; height: 100%; border-radius: 32px;
+      overflow-y: auto; overflow-x: hidden;
+      background: #FFFFFF; -webkit-overflow-scrolling: touch;
+    }
+    .phone-screen::-webkit-scrollbar { width: 0; }
+    .phone-screen img { width: 100%; display: block; }
+
+    /* ===== BROWSER MOCKUP ===== */
+    .browser-wrapper { margin-bottom: 32px; position: relative; }
+    .browser-mockup {
+      border-radius: 12px; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.05);
+    }
+    .browser-bar {
+      background: #F3F4F6; padding: 12px 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .browser-dots { display: flex; gap: 6px; }
+    .browser-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .browser-dot.red { background: #FF5F57; }
+    .browser-dot.yellow { background: #FFBD2E; }
+    .browser-dot.green { background: #27C93F; }
+    .browser-url {
+      flex: 1; background: #FFFFFF; border-radius: 6px;
+      padding: 6px 12px; font-size: 0.8rem; color: #6B7280;
+      border: 1px solid #E5E7EB;
+    }
+    .browser-content { background: #FFFFFF; position: relative; }
+    .browser-content img { width: 100%; display: block; }
+
+    /* ===== LEAD POP-UP ANIMATION ===== */
+    .lead-popups {
+      position: relative;
+      height: 80px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .lead-popup {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-left: 4px solid #F5A623;
+      border-radius: 10px;
+      padding: 10px 18px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      font-size: 0.85rem;
+      font-weight: 500;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(20px) scale(0.9);
+      animation: popIn 4s ease infinite;
+    }
+
+    .lead-popup .popup-icon {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: #FFF5E0;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .lead-popup .popup-text { color: #1A1A1A; }
+    .lead-popup .popup-text small { display: block; color: #6B7280; font-weight: 400; font-size: 0.75rem; }
+
+    /* Staggered positions and delays */
+    .lead-popup:nth-child(1) { left: 2%; top: 10px; animation-delay: 0s; }
+    .lead-popup:nth-child(2) { left: 38%; top: 5px; animation-delay: 0.7s; }
+    .lead-popup:nth-child(3) { right: 2%; top: 12px; animation-delay: 1.4s; }
+    .lead-popup:nth-child(4) { left: 15%; top: 40px; animation-delay: 2.1s; }
+    .lead-popup:nth-child(5) { right: 15%; top: 38px; animation-delay: 2.8s; }
+    .lead-popup:nth-child(6) { left: 50%; top: 44px; animation-delay: 3.5s; transform: translateX(-50%) translateY(20px) scale(0.9); }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(20px) scale(0.9); }
+      10% { opacity: 1; transform: translateY(0) scale(1); }
+      30% { opacity: 1; transform: translateY(0) scale(1); }
+      45% { opacity: 0; transform: translateY(-10px) scale(0.95); }
+      100% { opacity: 0; transform: translateY(-10px) scale(0.95); }
+    }
+
+    .lead-popup:nth-child(6) {
+      animation-name: popInCenter;
+    }
+
+    @keyframes popInCenter {
+      0% { opacity: 0; transform: translateX(-50%) translateY(20px) scale(0.9); }
+      10% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+      30% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+      45% { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(0.95); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(0.95); }
+    }
+
+    /* ===== IMAGE PLACEHOLDER ===== */
+    .img-placeholder {
+      display: none; width: 100%; min-height: 200px;
+      background: #F3F4F6; align-items: center; justify-content: center;
+      flex-direction: column; gap: 12px; color: #9CA3AF; font-size: 0.9rem;
+      border-radius: 12px;
+    }
+
+    /* ===== SECTION DESCRIPTION ===== */
+    .section-desc {
+      color: #6B7280; font-size: 1rem;
+      max-width: 640px; text-align: center; margin: 0 auto;
+    }
+
+    /* ===== FOOTER ===== */
+    .footer { text-align: center; padding: 60px 0; border-top: 1px solid #E5E7EB; }
+    .footer .contact-label { color: #6B7280; font-size: 0.95rem; margin-bottom: 8px; }
+    .footer .contact-name { font-size: 1.4rem; font-weight: 700; color: #1A1A1A; margin-bottom: 20px; }
+    .footer .brand {
+      font-size: 1rem; font-weight: 700; color: #F5A623;
+      letter-spacing: 3px; text-transform: uppercase; margin-bottom: 12px;
+    }
+    .footer .cta { color: #6B7280; font-size: 0.9rem; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .header h1 { font-size: 1.8rem; }
+      .header .subtitle { font-size: 0.9rem; }
+      section { padding: 60px 0; }
+      .section-heading { flex-direction: column; text-align: center; }
+      .section-heading h2 { font-size: 1.4rem; }
+      .funnel-row-1 { grid-template-columns: 1fr; max-width: 280px; }
+      .funnel-row-2 { grid-template-columns: 1fr; max-width: 240px; }
+      .funnel-lines { display: none; }
+      .phone-mockup { width: 260px; height: 540px; }
+      .phone-notch { width: 100px; height: 24px; }
+      .lead-popups { height: 140px; }
+      .lead-popup { font-size: 0.75rem; padding: 8px 12px; }
+      .lead-popup:nth-child(1) { left: 0; top: 5px; }
+      .lead-popup:nth-child(2) { right: 0; left: auto; top: 5px; }
+      .lead-popup:nth-child(3) { left: 10%; top: 50px; right: auto; }
+      .lead-popup:nth-child(4) { right: 5%; left: auto; top: 50px; }
+      .lead-popup:nth-child(5) { left: 5%; top: 95px; right: auto; }
+      .lead-popup:nth-child(6) { right: 10%; left: auto; top: 95px; transform: translateY(20px) scale(0.9); }
+      .lead-popup:nth-child(6) { animation-name: popIn; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <section class="header">
+    <div class="container">
+      <p class="subtitle">Deine Strategie von Glow Careers auf einen Blick</p>
+      <h1>So gewinnst du neue Kunden für <span>Sonderbeschaffer.de</span></h1>
+      <p class="intro">Über gezielte Werbeanzeigen auf Facebook und Instagram sprechen wir Unternehmen an, die Sonderbeschaffung brauchen. Hier siehst du Schritt für Schritt, wie das funktioniert.</p>
+    </div>
+  </section>
+
+  <!-- ===== SEKTION 2: WERBEBILDER IM TRICHTER ===== -->
+  <section class="funnel-section">
+    <div class="container fade-in">
+      <div class="section-heading">
+        <div class="badge">1</div>
+        <h2>Deine Anzeigen auf Social Media</h2>
+      </div>
+
+      <div class="funnel-shape">
+        <!-- SVG Trichter-Outline im Hintergrund -->
+        <svg class="funnel-outline" viewBox="0 0 1000 700" fill="none" preserveAspectRatio="none">
+          <path d="M 50 30 L 950 30 L 620 650 L 380 650 Z" stroke="#F5A623" stroke-width="2.5" stroke-dasharray="8 6" fill="rgba(245,166,35,0.03)" rx="20"/>
+        </svg>
+
+        <!-- Reihe 1: 3 Bilder (breit, oben im Trichter) -->
+        <div class="funnel-row-1">
+          <div class="ad-card">
+            <img src="https://i.ibb.co/7tL72w9k/1.png" alt="Werbeanzeige 1" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Bild konnte nicht geladen werden</span></div>
+          </div>
+          <div class="ad-card">
+            <img src="https://i.ibb.co/wFSDZxjr/2.png" alt="Werbeanzeige 2" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Bild konnte nicht geladen werden</span></div>
+          </div>
+          <div class="ad-card">
+            <img src="https://i.ibb.co/Y9Jcw1C/3.png" alt="Werbeanzeige 3" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Bild konnte nicht geladen werden</span></div>
+          </div>
+        </div>
+
+        <!-- Reihe 2: 2 Bilder (schmaler, tiefer im Trichter) -->
+        <div class="funnel-row-2">
+          <div class="ad-card">
+            <img src="https://i.ibb.co/hFKKGjLg/4.png" alt="Werbeanzeige 4" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Bild konnte nicht geladen werden</span></div>
+          </div>
+          <div class="ad-card">
+            <img src="https://i.ibb.co/4gSBXW47/5.png" alt="Werbeanzeige 5" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Bild konnte nicht geladen werden</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hint-row">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#F5A623"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.17.054 1.97.24 2.43.403a4.088 4.088 0 011.47.957c.453.453.778.91.957 1.47.163.46.35 1.26.403 2.43.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.054 1.17-.24 1.97-.403 2.43a4.088 4.088 0 01-.957 1.47 4.088 4.088 0 01-1.47.957c-.46.163-1.26.35-2.43.403-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.17-.054-1.97-.24-2.43-.403a4.088 4.088 0 01-1.47-.957 4.088 4.088 0 01-.957-1.47c-.163-.46-.35-1.26-.403-2.43C2.175 15.584 2.163 15.204 2.163 12s.012-3.584.07-4.85c.054-1.17.24-1.97.403-2.43a4.088 4.088 0 01.957-1.47A4.088 4.088 0 015.063 2.293c.46-.163 1.26-.35 2.43-.403C8.759 1.832 9.139 1.82 12 1.82zM12 0C8.741 0 8.333.014 7.053.072 5.775.13 4.902.333 4.14.63a5.882 5.882 0 00-2.126 1.384A5.882 5.882 0 00.63 4.14C.333 4.902.13 5.775.072 7.053.014 8.333 0 8.741 0 12s.014 3.667.072 4.947c.058 1.278.261 2.151.558 2.913a5.882 5.882 0 001.384 2.126 5.882 5.882 0 002.126 1.384c.762.297 1.635.5 2.913.558C8.333 23.986 8.741 24 12 24s3.667-.014 4.947-.072c1.278-.058 2.151-.261 2.913-.558a5.882 5.882 0 002.126-1.384 5.882 5.882 0 001.384-2.126c.297-.762.5-1.635.558-2.913.058-1.28.072-1.688.072-4.947s-.014-3.667-.072-4.947c-.058-1.278-.261-2.151-.558-2.913a5.882 5.882 0 00-1.384-2.126A5.882 5.882 0 0019.86.63C19.098.333 18.225.13 16.947.072 15.667.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.88 1.44 1.44 0 000-2.88z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#F5A623"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        <span>Diese Anzeigen laufen auf Instagram und Facebook und erreichen gezielt Unternehmen in deiner Region.</span>
+      </div>
+
+      <!-- Trichter-Hals: Linien die zum Phone führen -->
+      <div class="funnel-neck">
+        <div class="funnel-lines"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ÜBERGANG 1 ===== -->
+  <div class="flow-transition fade-in">
+    <div class="flow-arrow">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/>
+      </svg>
+    </div>
+    <div class="flow-pill">Interessenten klicken auf die Anzeige und landen hier</div>
+  </div>
+
+  <!-- ===== SEKTION 3: FUNNEL (nur Screenshot 1) ===== -->
+  <section>
+    <div class="container fade-in">
+      <div class="section-heading">
+        <div class="badge">2</div>
+        <h2>Der Interessent stellt eine Anfrage</h2>
+      </div>
+
+      <div class="phone-wrapper">
+        <div class="phone-mockup">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <img src="funnel-screenshot.png" alt="Funnel" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder" style="min-height:600px; border-radius:0;">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              <span>Funnel-Screenshot</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="section-desc">Der Interessent beantwortet ein paar einfache Fragen und hinterlässt seine Kontaktdaten. Das dauert weniger als 2 Minuten.</p>
+    </div>
+  </section>
+
+  <!-- ===== ÜBERGANG 2 ===== -->
+  <div class="flow-transition fade-in">
+    <div class="flow-arrow">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/>
+      </svg>
+    </div>
+    <div class="flow-pill">Die Anfrage landet direkt in deinem Dashboard</div>
+  </div>
+
+  <!-- ===== SEKTION 4: DASHBOARD MIT POP-UPS ===== -->
+  <section>
+    <div class="container fade-in">
+      <div class="section-heading">
+        <div class="badge">3</div>
+        <h2>Alle Anfragen auf einen Blick</h2>
+      </div>
+
+      <!-- Animierte Lead Pop-Ups -->
+      <div class="lead-popups">
+        <div class="lead-popup">
+          <div class="popup-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#F5A623"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          </div>
+          <div class="popup-text">Neue Anfrage<small>Müller GmbH, Hannover</small></div>
+        </div>
+        <div class="lead-popup">
+          <div class="popup-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#F5A623"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          </div>
+          <div class="popup-text">Neue Anfrage<small>Technik AG, Stuttgart</small></div>
+        </div>
+        <div class="lead-popup">
+          <div class="popup-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#F5A623"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          </div>
+          <div class="popup-text">Neue Anfrage<small>Schmidt & Co, Berlin</small></div>
+        </div>
+        <div class="lead-popup">
+          <div class="popup-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#F5A623"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          </div>
+          <div class="popup-text">Neue Anfrage<small>Weber Industrie, München</small></div>
+        </div>
+        <div class="lead-popup">
+          <div class="popup-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#F5A623"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          </div>
+          <div class="popup-text">Neue Anfrage<small>Hoffmann Bau, Köln</small></div>
+        </div>
+        <div class="lead-popup">
+          <div class="popup-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#F5A623"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          </div>
+          <div class="popup-text">Neue Anfrage<small>Fischer Logistik, Hamburg</small></div>
+        </div>
+      </div>
+
+      <div class="browser-wrapper">
+        <div class="browser-mockup">
+          <div class="browser-bar">
+            <div class="browser-dots">
+              <div class="browser-dot red"></div>
+              <div class="browser-dot yellow"></div>
+              <div class="browser-dot green"></div>
+            </div>
+            <div class="browser-url">sonderbeschaffer.de/dashboard</div>
+          </div>
+          <div class="browser-content">
+            <img src="https://i.ibb.co/mrkNqvyT/Screenshot-at-Feb-13-13-31-10.png" alt="Lead-Dashboard" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="img-placeholder" style="min-height:300px; border-radius:0;">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              <span>Dashboard-Screenshot</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="section-desc">Hier siehst du alle eingegangenen Anfragen auf einen Blick. Du erkennst sofort, wer sich gemeldet hat und kannst direkt Kontakt aufnehmen.</p>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <section class="footer">
+    <div class="container">
+      <p class="contact-label">Deine Ansprechpartnerin bei Glow Careers</p>
+      <p class="contact-name">Nadine Henze</p>
+      <p class="brand">GLOW CAREERS</p>
+      <p class="cta">Bei Fragen jederzeit melden.</p>
+    </div>
+  </section>
+
+  <!-- ===== SCROLL ANIMATION JS ===== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var elements = document.querySelectorAll('.fade-in');
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+      elements.forEach(function(el) { observer.observe(el); });
+    });
+  </script>
+
+</body>
+</html>
